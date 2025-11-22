@@ -53,11 +53,19 @@ if "current_path" not in st.session_state:
 # ─────────────────────────────────────────────────────────────
 # OUTILS
 # ─────────────────────────────────────────────────────────────
-def start_login(base_url):
-    """Lance un navigateur pour que l'utilisateur se connecte"""
+def get_chrome_options():
+    """Configure les options Chrome pour Streamlit Cloud et local"""
     o = Options()
+    o.add_argument("--headless=new")
     o.add_argument("--no-sandbox")
     o.add_argument("--disable-gpu")
+    o.add_argument("--disable-dev-shm-usage")  # Pour Streamlit Cloud
+    o.add_argument("--disable-blink-features=AutomationControlled")
+    return o
+
+def start_login(base_url):
+    """Lance un navigateur pour que l'utilisateur se connecte"""
+    o = get_chrome_options()
     
     driver = webdriver.Chrome(options=o)
     driver.set_window_size(1920, 1080)
@@ -356,7 +364,7 @@ def discover_site_pages(base_url, max_pages=200):
 def fetch_industry_detail_pages(base_url, cookies_dict=None, max_pages=1000):
     """Scroll + 'Show more' → renvoie /industry/* et /node/*"""
     try:
-        o = Options(); o.add_argument("--headless=new"), o.add_argument("--no-sandbox"), o.add_argument("--disable-gpu")
+        o = get_chrome_options()
         d = webdriver.Chrome(options=o); d.set_window_size(1920, 1080)
 
         d.get(base_url)
@@ -446,7 +454,7 @@ def show_funny_loader():
 
 def capture_screens(pages, base_url, logged, out="captures", cookies_dict=None, log=None):
     os.makedirs(out, exist_ok=True)
-    o = Options(); o.add_argument("--headless=new"), o.add_argument("--no-sandbox"), o.add_argument("--disable-gpu")
+    o = get_chrome_options()
     d = webdriver.Chrome(options=o); d.set_window_size(1920, 1080)
 
     if logged and cookies_dict:
